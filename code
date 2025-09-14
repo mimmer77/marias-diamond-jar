@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maria's Diamond Jar Reward Chart</title>
+    <link rel="preload" href="https://i.postimg.cc/50rMTrDx/dimangi.png" as="image">
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/edwardian-script-itc');
+        body {
+            background: linear-gradient(to bottom, #ffe6f0, #e6f3ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+        }
+        #jar-container {
+            position: relative;
+            text-align: center;
+        }
+        #jar {
+            width: 450px;
+            height: 600px;
+            background: url('https://i.postimg.cc/QNFRhd3X/image.jpg') no-repeat center;
+            background-size: 450px 600px;
+            background-position: center;
+            position: relative;
+            z-index: 1;
+            margin: 20px auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .diamond {
+            width: 53.33px;
+            height: 53.33px;
+            background: url('https://i.postimg.cc/50rMTrDx/dimangi.png') no-repeat center;
+            background-size: 53.33px 53.33px;
+            border-radius: 50%;
+            overflow: hidden;
+            position: absolute;
+            cursor: pointer;
+            z-index: 2;
+            animation: sparkle 6s infinite;
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+        @keyframes sparkle {
+            0% { transform: rotate(0deg) scale(1); opacity: 1; }
+            12.5% { transform: rotate(45deg) scale(1.05); opacity: 0.8; }
+            25% { transform: rotate(90deg) scale(1); opacity: 1; }
+            37.5% { transform: rotate(135deg) scale(1.05); opacity: 0.8; }
+            50% { transform: rotate(180deg) scale(1); opacity: 1; }
+            62.5% { transform: rotate(225deg) scale(1.05); opacity: 0.8; }
+            75% { transform: rotate(270deg) scale(1); opacity: 1; }
+            87.5% { transform: rotate(315deg) scale(1.05); opacity: 0.8; }
+            100% { transform: rotate(360deg) scale(1); opacity: 1; }
+        }
+        #task-input {
+            margin: 20px;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ff99cc;
+            border-radius: 10px;
+            background: #fff0f5;
+            outline: none;
+        }
+        #add-task {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #ff99cc;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #add-task:hover {
+            background: #ff66b2;
+        }
+        h1 {
+            color: #ff99cc;
+            text-shadow: 1px 1px 2px #fff;
+            font-family: 'Edwardian Script ITC', cursive;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="jar-container">
+        <h1>Maria's Diamond Jar Reward Chart</h1>
+        <div id="jar"></div>
+        <input type="text" id="task-input" placeholder="Enter task...">
+        <button id="add-task">Task Done!</button>
+    </div>
+
+    <script>
+        const jar = document.getElementById('jar');
+        const taskInput = document.getElementById('task-input');
+        const addTaskBtn = document.getElementById('add-task');
+
+        let currentDiamond = null;
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        function addDiamond() {
+            const diamond = document.createElement('div');
+            diamond.className = 'diamond';
+            diamond.style.left = `${Math.random() * 300 + 75}px`;
+            diamond.style.top = `${Math.random() * 75 + 75}px`;
+            jar.appendChild(diamond);
+
+            diamond.addEventListener('mousedown', startDragging);
+            diamond.addEventListener('touchstart', startDragging);
+        }
+
+        function startDragging(e) {
+            e.preventDefault();
+            currentDiamond = e.target;
+            isDragging = true;
+
+            const rect = currentDiamond.getBoundingClientRect();
+            const jarRect = jar.getBoundingClientRect();
+
+            if (e.type === 'touchstart') {
+                offsetX = e.touches[0].clientX - rect.left;
+                offsetY = e.touches[0].clientY - rect.top;
+            } else {
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+            }
+
+            currentDiamond.style.zIndex = 3;
+            currentDiamond.style.transition = 'none';
+        }
+
+        function drag(e) {
+            if (!isDragging || !currentDiamond) return;
+
+            e.preventDefault();
+            let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+
+            const jarRect = jar.getBoundingClientRect();
+            let newX = clientX - jarRect.left - offsetX;
+            let newY = clientY - jarRect.top - offsetY;
+
+            newX = Math.max(0, Math.min(390, newX));
+            newY = Math.max(0, Math.min(540, newY));
+
+            currentDiamond.style.left = `${newX}px`;
+            currentDiamond.style.top = `${newY}px`;
+        }
+
+        function stopDragging() {
+            if (currentDiamond) {
+                currentDiamond.style.zIndex = 2;
+                currentDiamond.style.transition = 'all 0.3s ease';
+            }
+            isDragging = false;
+            currentDiamond = null;
+        }
+
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDragging);
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('touchend', stopDragging);
+
+        addTaskBtn.addEventListener('click', () => {
+            if (taskInput.value.trim()) {
+                addDiamond();
+                taskInput.value = '';
+            }
+        });
+
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && taskInput.value.trim()) {
+                addDiamond();
+                taskInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
